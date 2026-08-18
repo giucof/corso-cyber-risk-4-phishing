@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Detective</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Segoe UI',sans-serif;
+  min-height:100vh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#7B3F00,#E65100,#ff9800)
+}
+.container{
+  width:800px;height:550px;background:#fff;border-radius:10px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.45)
+}
+.hidden{display:none!important}
+.header{
+  background:linear-gradient(135deg,#7B3F00,#E65100);color:#fff;padding:11px 18px;
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0
+}
+.header h1{font-size:15px}
+.header p{font-size:11px;opacity:.82;margin-top:2px}
+.btn-outline{
+  color:#fff;background:transparent;border:1px solid rgba(255,255,255,.7);
+  padding:7px 11px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer
+}
+
+.intro{flex:1;padding:18px 24px;overflow-y:auto}
+.intro h2{font-size:24px;color:#7B3F00;margin-bottom:8px}
+.intro p{font-size:14px;color:#444;line-height:1.5}
+.lead{
+  background:#fff3e0;border-left:5px solid #E65100;border-radius:8px;
+  padding:10px 12px;margin:11px 0;color:#7B3F00;font-size:13px;line-height:1.4
+}
+.how-grid{display:flex;gap:10px;margin:11px 0}
+.how{
+  flex:1;background:#fff3e0;border-radius:8px;padding:10px;text-align:center;
+  color:#E65100;font-size:12px;font-weight:600;line-height:1.4
+}
+.how .n{display:block;font-size:22px;margin-bottom:4px}
+.start,.next,.action{
+  border:0;border-radius:8px;background:linear-gradient(135deg,#7B3F00,#E65100);
+  color:#fff;font-weight:700;cursor:pointer;padding:10px 22px;font-size:13px
+}
+.start{display:block;margin:14px auto 0}
+
+.game{flex:1;display:flex;flex-direction:column;padding:8px 14px 10px;min-height:0}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-shrink:0;height:22px}
+.step{font-size:11px;font-weight:700;color:#444;min-width:120px}
+.progress{height:8px;background:#eee;border-radius:20px;overflow:hidden;flex:1}
+.progress div{height:100%;background:linear-gradient(90deg,#E65100,#ffb74d);width:0%;transition:.25s}
+.score{font-size:11px;font-weight:700;color:#E65100;min-width:115px;text-align:right}
+
+.feedback{
+  flex-shrink:0;margin-top:6px;min-height:42px;max-height:46px;border-radius:8px;padding:6px 10px;
+  display:flex;align-items:center;gap:9px;font-size:11px;line-height:1.3
+}
+.feedback.neutral{background:#f3f3f3;border-left:5px solid #999;color:#555}
+.feedback.good{background:#e8f5e9;border-left:5px solid #2e7d32;color:#1b5e20}
+.feedback.bad{background:#ffebee;border-left:5px solid #c62828;color:#8e0000}
+.feedback .ico{font-size:21px}
+.footer-row{display:flex;justify-content:flex-end;align-items:center;margin-top:5px;flex-shrink:0;height:38px}
+
+/* PROVA 1 */
+.workspace{
+  flex:1;min-height:0;display:grid;grid-template-columns:.58fr 1.42fr;gap:8px
+}
+.day-panel{
+  background:#fafafa;border:1px solid #ddd;border-radius:10px;padding:9px;
+  display:flex;flex-direction:column;min-height:0
+}
+.day-panel h2{font-size:14px;color:#7B3F00;margin-bottom:6px}
+.day-title{font-size:12px;font-weight:700;color:#E65100;margin-bottom:7px}
+.day-panel p{font-size:10.5px;color:#555;line-height:1.4;margin-bottom:8px}
+.counter{
+  background:#fff3e0;color:#7B3F00;border-radius:8px;padding:9px;text-align:center;
+  font-size:12px;font-weight:700;margin-bottom:8px
+}
+.dots{display:flex;justify-content:center;gap:5px;margin-top:5px}
+.find-dot{width:10px;height:10px;border-radius:50%;background:#ddd}
+.find-dot.on{background:#43a047}
+.clue-log{flex:1;min-height:0;overflow:hidden}
+.clue{
+  border-left:4px solid #43a047;background:#f1f8e9;border-radius:6px;padding:6px 7px;
+  font-size:9.5px;line-height:1.25;color:#33691e;margin-bottom:5px
+}
+.clue strong{display:block;font-size:10px}
+.mission-box{
+  background:#fff3e0;border-radius:8px;padding:8px;font-size:10px;color:#7B3F00;
+  line-height:1.35;margin-top:auto
+}
+.mail{
+  position:relative;background:#fff;border:1px solid #ddd;border-radius:10px;overflow:hidden;
+  display:flex;flex-direction:column;min-height:0
+}
+.mail-toolbar{
+  height:34px;background:#f4f4f4;border-bottom:1px solid #ddd;display:flex;align-items:center;
+  padding:0 10px;gap:8px;font-size:11px;color:#666;flex-shrink:0
+}
+.dot{width:9px;height:9px;border-radius:50%;background:#ccc}
+.mail-head{padding:8px 10px;border-bottom:1px solid #eee;flex-shrink:0}
+.subject{font-size:15px;font-weight:700;color:#222;margin-bottom:6px;cursor:pointer}
+.meta{font-size:10.5px;color:#666;line-height:1.5}
+.clickable{cursor:pointer;border-radius:5px;transition:.15s}
+.clickable:hover{background:#fff8e1}
+.mail-body{
+  flex:1;min-height:0;padding:9px 11px;font-size:11px;line-height:1.35;color:#333;overflow:hidden
+}
+.mail-body p{margin-bottom:6px}
+.fake-button{
+  display:inline-block;background:#1976d2;color:#fff;border-radius:5px;padding:7px 10px;
+  font-weight:700;font-size:10.5px;cursor:pointer;margin:3px 0 6px;
+  border:none;font-family:'Segoe UI',sans-serif
+}
+.link-preview{
+  position:absolute;left:10px;bottom:8px;background:#263238;color:#fff;padding:6px 8px;
+  border-radius:5px;font-size:9.5px;z-index:4;max-width:70%;box-shadow:0 4px 12px rgba(0,0,0,.22)
+}
+.stamp{
+  position:absolute;right:18px;top:50%;transform:rotate(-12deg);
+  border:4px solid #c62828;color:#c62828;padding:8px 12px;font-size:20px;font-weight:900;
+  letter-spacing:1px;border-radius:8px;background:rgba(255,255,255,.92);z-index:8
+}
+
+/* PROVA 2 */
+.sequence-game{
+  flex:1;min-height:0;background:#fff;border:1px solid #ddd;border-radius:10px;padding:9px 11px;
+  display:flex;flex-direction:column
+}
+.sequence-game h2{font-size:15px;color:#7B3F00;margin-bottom:4px}
+.sequence-game .sub{font-size:10.5px;color:#666;margin-bottom:8px}
+.round-title{text-align:center;font-size:12px;font-weight:800;color:#E65100;margin:2px 0 8px}
+.sequence-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:start}
+.seq-card{
+  border:2px solid #e0e0e0;background:#fff;border-radius:9px;padding:10px;
+  min-height:58px;cursor:pointer;text-align:left;position:relative;transition:.15s
+}
+.seq-card:hover{border-color:#ffb74d;background:#fff8e1}
+.seq-card.selected{background:#fff8c4;border-color:#d4a900}
+.seq-icon{font-size:19px;float:left;margin-right:7px}
+.seq-text{font-size:10px;color:#444;line-height:1.2;font-weight:600}
+.order-badge{
+  position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;
+  background:#E65100;color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800
+}
+.sequence-actions{display:flex;justify-content:center;gap:8px;margin-top:5px}
+.small-btn{
+  border:0;border-radius:7px;padding:8px 13px;font-size:10.5px;font-weight:700;cursor:pointer;
+  background:#eee;color:#444
+}
+.small-btn.primary{background:#E65100;color:#fff}
+
+/* PROVA 3 */
+.domain-game{
+  flex:1;min-height:0;background:#fff;border:1px solid #ddd;border-radius:10px;padding:9px 11px;
+  display:flex;flex-direction:column
+}
+.domain-game h2{font-size:15px;color:#7B3F00;margin-bottom:4px}
+.domain-game .sub{font-size:10.5px;color:#666;margin-bottom:10px}
+.url-card{background:#f8f8f8;border:1px solid #ddd;border-radius:9px;padding:12px;margin-bottom:9px}
+.domain-brand{text-align:center;font-size:14px;font-weight:800;color:#7B3F00;margin:5px 0 10px}
+.domain-options{display:grid;grid-template-columns:1fr;gap:9px}
+.domain-choice{
+  border:2px solid #e0e0e0;background:#fff;border-radius:9px;padding:9px;
+  font-family:Consolas,monospace;font-size:12px;cursor:pointer;text-align:center;transition:.15s
+}
+.domain-choice:hover{border-color:#ffb74d;background:#fff8e1}
+.domain-choice.correct{background:#e8f5e9;border-color:#43a047;color:#1b5e20;font-weight:800}
+.domain-choice.wrong{background:#ffebee;border-color:#c62828;color:#8e0000}
+.domain-status{
+  margin-top:auto;background:#fff3e0;border-radius:8px;padding:8px;
+  font-size:10.5px;color:#7B3F00;text-align:center;font-weight:700
+}
+
+/* RISULTATI */
+.result{flex:1;padding:22px 28px;text-align:center}
+.result .emoji{font-size:48px}
+.result h2{font-size:24px;color:#7B3F00;margin:5px 0}
+.result .scorebig{font-size:34px;font-weight:800;margin:6px 0}
+.result p{font-size:13px;line-height:1.45;color:#444;max-width:600px;margin:0 auto 12px}
+.badges{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.badge{width:170px;background:#fff3e0;border-radius:9px;padding:10px;color:#7B3F00}
+.badge strong{display:block;font-size:16px;margin-bottom:3px}
+.badge span{font-size:10px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>🕵️ Phishing Detective</h1>
+      <p>Modulo Phishing • Osserva, ricostruisci, riconosci</p>
+    </div>
+    <button class="btn-outline" onclick="resetGame()">🔄 Rigioca</button>
+  </div>
+
+  <section id="introPage" class="intro">
+    <h2>Tre modi diversi per riconoscere il phishing.</h2>
+    <p>Completa tre prove interattive, ciascuna con una meccanica diversa.</p>
+
+    <div class="lead">
+      Prima analizzerai una mail sospetta, poi ricostruirai il funzionamento dell’attacco e infine dovrai distinguere domini autentici da imitazioni.
+    </div>
+
+    <div class="how-grid">
+      <div class="how"><span class="n">🔎</span>Trova gli indizi nella mail.</div>
+      <div class="how"><span class="n">🎣</span>Ricostruisci la trappola.</div>
+      <div class="how"><span class="n">🌐</span>Trova il dominio corretto.</div>
+    </div>
+
+    <button class="start" onclick="startGame()">▶ Avvia l'indagine</button>
+  </section>
+
+  <section id="gamePage" class="game hidden">
+    <div class="topbar">
+      <div id="stepText" class="step">Indagine 1 di 3</div>
+      <div class="progress"><div id="bar"></div></div>
+      <div id="scoreText" class="score">Indizi: 0 / 5</div>
+    </div>
+
+    <div id="mainArea" style="flex:1;min-height:0;overflow:hidden"></div>
+
+    <div id="feedback" class="feedback neutral">
+      <div class="ico">💡</div><div>Inizia l'indagine.</div>
+    </div>
+
+    <div class="footer-row">
+      <button id="nextBtn" class="next hidden" onclick="nextCase()">Indagine successiva →</button>
+    </div>
+  </section>
+
+  <section id="resultPage" class="result hidden">
+    <div class="emoji">🕵️</div>
+    <h2>Phishing Detective</h2>
+    <div id="finalScore" class="scorebig">3/3</div>
+    <p>Hai completato le tre indagini: riconoscimento degli indizi, ricostruzione dell’attacco e identificazione dei domini corretti.</p>
+
+    <div class="badges">
+      <div class="badge"><strong id="b1">✅</strong><span>Email analizzata</span></div>
+      <div class="badge"><strong id="b2">✅</strong><span>Attacco ricostruito</span></div>
+      <div class="badge"><strong id="b3">✅</strong><span>Domini riconosciuti</span></div>
+    </div>
+
+    <button class="action" onclick="resetGame()">🔄 Rigioca</button>
+  </section>
+</div>
+
+<script>
+const EMAIL_CASE = {
+  dayTitle:"Lunedì, ore 09:10 — inizi la giornata lavorativa",
+  dayDescription:"Hai appena acceso il PC e trovi una comunicazione che sembra provenire dalla tua banca. Non stavi aspettando messaggi e non hai effettuato operazioni particolari sul conto.",
+  subject:"URGENTE! Il tuo conto verrà sospeso entro 24 ore",
+  sender:"Servizio Clienti <sicurezza@intesasanpaol0-security.com>",
+  to:"A: te",
+  preview:"http://accesso-banca.secure-login.xyz/verifica",
+  clues:{
+    sender:{name:"Dominio del mittente",text:"Il dominio imita quello di una banca ma non coincide con un dominio ufficiale riconoscibile."},
+    subject:{name:"Tono allarmistico",text:"La minaccia di sospensione crea urgenza e spinge ad agire senza verificare."},
+    credentials:{name:"Richiesta di credenziali",text:"Una richiesta via email di login, password o codici di sicurezza è un forte segnale di phishing."},
+    link:{name:"Link non coerente",text:"La destinazione reale del pulsante non corrisponde al sito della banca."},
+    deadline:{name:"Pressione temporale",text:"La scadenza ravvicinata serve ad abbassare il livello di attenzione."}
+  }
+};
+
+const SEQUENCE_ROUNDS = [
+  {
+    title:"Sequenza — Phishing classico",
+    items:[
+      {id:"mass",icon:"📧",text:"Il criminale invia molte email fingendosi un ente affidabile."},
+      {id:"alarm",icon:"⚠️",text:"Il messaggio crea urgenza o paura."},
+      {id:"click",icon:"🖱️",text:"La vittima clicca sul link."},
+      {id:"fake",icon:"🌐",text:"Si apre un sito falso simile a quello originale."},
+      {id:"creds",icon:"🔑",text:"La vittima inserisce login e password."}
+    ],
+    order:["mass","alarm","click","fake","creds"],
+    explanation:"Hai ricostruito correttamente la catena del phishing: falsa comunicazione, urgenza, click, sito contraffatto e consegna delle credenziali."
+  }
+];
+
+const DOMAIN_CHALLENGES = [
+  {
+    brand:"UniCredit",
+    options:["unicredit.it","unricredit.it","uni.credit.it"],
+    correct:0,
+    explanation:"Corretto: unicredit.it è scritto correttamente."
+  },
+  {
+    brand:"Microsoft",
+    options:["rnicrosoft.com","microsoft.com","microfrost.com"],
+    correct:1,
+    explanation:"Corretto: microsoft.com. Gli altri due nomi sono alterati."
+  },
+  {
+    brand:"Amazon",
+    options:["amaz0n.com","amazon-offerte.com","amazon.com"],
+    correct:2,
+    explanation:"Corretto: amazon.com. Zero al posto della 'o' e parole aggiunte possono ingannare."
+  },
+  {
+    brand:"Banca esempio",
+    options:["latuabanca.secure-login.it","latuabanca.it","secure.latuabanca.it"],
+    correct:1,
+    explanation:"Corretto: latuabanca.it. Il nome della banca può comparire anche dentro URL ingannevoli."
+  }
+];
+
+let current=0;
+let completed=[false,false,false];
+let found=new Set();
+
+let sequenceRound=0;
+let chosenSequence=[];
+
+let domainIndex=0;
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function setFeedback(type,icon,text){
+  const f=document.getElementById('feedback');
+  f.className='feedback '+type;
+  f.innerHTML=`<div class="ico">${icon}</div><div>${text}</div>`;
+}
+function startGame(){
+  current=0;
+  completed=[false,false,false];
+  document.getElementById('introPage').classList.add('hidden');
+  document.getElementById('resultPage').classList.add('hidden');
+  document.getElementById('gamePage').classList.remove('hidden');
+  renderCurrent();
+}
+function resetGame(){
+  document.getElementById('gamePage').classList.add('hidden');
+  document.getElementById('resultPage').classList.add('hidden');
+  document.getElementById('introPage').classList.remove('hidden');
+  document.getElementById('bar').style.width='0%';
+}
+function nextCase(){
+  if(current<2){
+    current++;
+    renderCurrent();
+  }else{
+    showResult();
+  }
+}
+function renderCurrent(){
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('nextBtn').style.display='';
+  document.getElementById('stepText').textContent=`Indagine ${current+1} di 3`;
+  document.getElementById('bar').style.width=`${(current/3)*100}%`;
+  document.getElementById('nextBtn').textContent=current===2?'Termina l’indagine →':'Indagine successiva →';
+
+  if(current===0) renderEmailCase();
+  if(current===1) renderSequenceGame();
+  if(current===2) renderDomainGame();
+}
+
+/* PROVA 1 */
+function renderEmailCase(){
+  found=new Set();
+  document.getElementById('scoreText').textContent='Indizi: 0 / 5';
+
+  document.getElementById('mainArea').innerHTML=`
+    <div class="workspace">
+      <aside class="day-panel">
+        <h2>📅 Scenario del giorno</h2>
+        <div class="day-title">${EMAIL_CASE.dayTitle}</div>
+        <p>${EMAIL_CASE.dayDescription}</p>
+
+        <div class="counter">
+          <span id="countText">Indizi trovati: 0 / 5</span>
+          <div id="dotRow" class="dots"></div>
+        </div>
+
+        <div id="clueLog" class="clue-log"></div>
+
+        <div class="mission-box">
+          <strong>Missione:</strong> clicca solo sugli elementi che rappresentano veri segnali di phishing.
+        </div>
+      </aside>
+
+      <div id="mailArea" class="mail">
+        <div class="mail-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Messaggio ricevuto</div>
+        <div class="mail-head">
+          <div class="subject clickable clue-target" data-clue="subject">${EMAIL_CASE.subject}</div>
+          <div class="meta">
+            <div class="clickable clue-target" data-clue="sender"><strong>Da:</strong> ${EMAIL_CASE.sender}</div>
+            <div>${EMAIL_CASE.to}</div>
+          </div>
+        </div>
+        <div class="mail-body">
+          <p>Gentile cliente,</p>
+          <p class="clickable clue-target" data-clue="deadline">a causa di un'anomalia di sicurezza il tuo conto sarà sospeso entro <strong>24 ore</strong>.</p>
+          <p>Per evitare il blocco, verifica immediatamente le tue credenziali.</p>
+          <button type="button" class="fake-button clue-target" data-clue="link">VERIFICA IL TUO ACCOUNT</button>
+          <p class="clue-target clickable" data-clue="credentials">Ti verrà richiesto di confermare login, password e codice di sicurezza.</p>
+          <p>Grazie per la collaborazione.</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.clue-target').forEach(el=>{
+    el.addEventListener('click',e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      discoverClue(el.dataset.clue,el);
+      return false;
+    });
+  });
+
+  const mail=document.getElementById('mailArea');
+  mail.addEventListener('click',e=>{
+    if(!e.target.closest('.clue-target')){
+      setFeedback('bad','❌','Qui non c’è un indizio rilevante. Continua a osservare la mail.');
+    }
+  });
+
+  const link=document.querySelector('.fake-button');
+  if(link){
+    link.addEventListener('click',e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    });
+    link.addEventListener('mouseenter',()=>showPreview());
+    link.addEventListener('mouseleave',hidePreview);
+  }
+
+  updateClueCounter();
+  setFeedback('neutral','💡','Leggi prima il contesto della giornata, poi analizza la mail.');
+}
+function showPreview(){
+  hidePreview();
+  const d=document.createElement('div');
+  d.id='previewBox';
+  d.className='link-preview';
+  d.textContent='Destinazione reale: '+EMAIL_CASE.preview;
+  document.getElementById('mailArea').appendChild(d);
+}
+function hidePreview(){
+  const x=document.getElementById('previewBox');
+  if(x)x.remove();
+}
+function discoverClue(key,el){
+  if(found.has(key)){
+    setFeedback('neutral','ℹ️','Questo indizio è già stato registrato.');
+    return;
+  }
+  found.add(key);
+  el.style.outline='2px solid #43a047';
+  el.style.background='#e8f5e9';
+
+  const clue=EMAIL_CASE.clues[key];
+  const log=document.createElement('div');
+  log.className='clue';
+  log.innerHTML=`<strong>✅ ${clue.name}</strong>${clue.text}`;
+  document.getElementById('clueLog').prepend(log);
+
+  setFeedback('good','✅',`${clue.name}: indizio aggiunto al dossier.`);
+  updateClueCounter();
+
+  if(found.size===5){
+    completed[0]=true;
+    document.getElementById('bar').style.width='33.3%';
+
+    const stamp=document.createElement('div');
+    stamp.className='stamp';
+    stamp.textContent='PHISHING';
+    document.getElementById('mailArea').appendChild(stamp);
+
+    setFeedback('good','🚨','Tutti gli indizi sono stati individuati.');
+    document.getElementById('nextBtn').classList.remove('hidden');
+    document.getElementById('nextBtn').style.display='inline-block';
+  }
+}
+function updateClueCounter(){
+  document.getElementById('scoreText').textContent=`Indizi: ${found.size} / 5`;
+  document.getElementById('countText').textContent=`Indizi trovati: ${found.size} / 5`;
+  const row=document.getElementById('dotRow');
+  row.innerHTML='';
+  for(let i=0;i<5;i++){
+    const d=document.createElement('span');
+    d.className='find-dot'+(i<found.size?' on':'');
+    row.appendChild(d);
+  }
+}
+
+/* PROVA 2 */
+function renderSequenceGame(){
+  sequenceRound=0;
+  chosenSequence=[];
+  document.getElementById('scoreText').textContent='Sequenza';
+
+  document.getElementById('mainArea').innerHTML=`
+    <div class="sequence-game">
+      <h2>🎣 Costruisci la trappola</h2>
+      <div class="sub">Clicca le tessere nell'ordine in cui si sviluppa l'attacco.</div>
+      <div id="sequenceRoundTitle" class="round-title"></div>
+      <div id="sequenceGrid" class="sequence-grid"></div>
+      <div class="sequence-actions">
+        <button class="small-btn" onclick="resetSequence()">↺ Ricomincia il round</button>
+        <button class="small-btn primary" onclick="checkSequence()">Controlla sequenza</button>
+      </div>
+    </div>
+  `;
+  renderSequenceRound();
+  setFeedback('neutral','💡','Ogni click assegna automaticamente il numero successivo.');
+}
+function renderSequenceRound(){
+  chosenSequence=[];
+  const round=SEQUENCE_ROUNDS[sequenceRound];
+  document.getElementById('sequenceRoundTitle').textContent=round.title;
+  document.getElementById('scoreText').textContent='Sequenza';
+
+  const grid=document.getElementById('sequenceGrid');
+  grid.innerHTML='';
+
+  shuffle(round.items).forEach(item=>{
+    const card=document.createElement('button');
+    card.className='seq-card';
+    card.dataset.id=item.id;
+    card.innerHTML=`<span class="seq-icon">${item.icon}</span><span class="seq-text">${item.text}</span>`;
+    card.onclick=()=>selectSequenceCard(card,item.id);
+    grid.appendChild(card);
+  });
+}
+function selectSequenceCard(card,id){
+  if(chosenSequence.includes(id))return;
+  chosenSequence.push(id);
+  card.classList.add('selected');
+
+  const badge=document.createElement('span');
+  badge.className='order-badge';
+  badge.textContent=chosenSequence.length;
+  card.appendChild(badge);
+}
+function resetSequence(){
+  renderSequenceRound();
+  setFeedback('neutral','↺','Sequenza azzerata.');
+}
+function checkSequence(){
+  const round=SEQUENCE_ROUNDS[0];
+
+  if(chosenSequence.length<round.order.length){
+    setFeedback('bad','⚠️','Seleziona tutte le tessere prima di controllare.');
+    return;
+  }
+
+  const wrongIndex=round.order.findIndex((id,i)=>chosenSequence[i]!==id);
+
+  if(wrongIndex!==-1){
+    const wrongId=chosenSequence[wrongIndex];
+    const card=[...document.querySelectorAll('.seq-card')].find(x=>x.dataset.id===wrongId);
+    if(card){
+      card.style.borderColor='#c62828';
+      card.style.background='#ffebee';
+      setTimeout(()=>{
+        card.style.borderColor='';
+        card.style.background='';
+      },800);
+    }
+    setFeedback('bad','⚠️',`La sequenza si interrompe al passaggio ${wrongIndex+1}. Riprova.`);
+    return;
+  }
+
+  completed[1]=true;
+  document.getElementById('bar').style.width='66.7%';
+  setFeedback('good','🏆',round.explanation);
+  document.getElementById('nextBtn').classList.remove('hidden');
+  document.getElementById('nextBtn').style.display='inline-block';
+}
+
+/* PROVA 3 */
+function renderDomainGame(){
+  domainIndex=0;
+  document.getElementById('scoreText').textContent=`Round: 1 / ${DOMAIN_CHALLENGES.length}`;
+
+  document.getElementById('mainArea').innerHTML=`
+    <div class="domain-game">
+      <h2>🌐 Domain Hunter — Trova quello giusto</h2>
+      <div class="sub">Per ogni round osserva attentamente i tre domini e clicca quello corretto.</div>
+      <div id="domainCard"></div>
+      <div id="domainStatus" class="domain-status">Round completati: 0 / ${DOMAIN_CHALLENGES.length}</div>
+    </div>
+  `;
+
+  renderDomainChallenge();
+  setFeedback('neutral','💡','Controlla ogni lettera, punto e parola aggiunta.');
+}
+function renderDomainChallenge(){
+  const d=DOMAIN_CHALLENGES[domainIndex];
+  document.getElementById('scoreText').textContent=`Round: ${domainIndex+1} / ${DOMAIN_CHALLENGES.length}`;
+
+  const card=document.getElementById('domainCard');
+  card.innerHTML=`
+    <div class="url-card">
+      <div style="font-size:10px;color:#777;text-align:center">Round ${domainIndex+1} di ${DOMAIN_CHALLENGES.length}</div>
+      <div class="domain-brand">${d.brand}</div>
+      <div style="font-size:11px;color:#555;text-align:center;margin-bottom:9px">Qual è il dominio corretto?</div>
+      <div class="domain-options">
+        ${d.options.map((opt,i)=>`<button class="domain-choice" data-i="${i}">${opt}</button>`).join('')}
+      </div>
+    </div>
+  `;
+
+  card.querySelectorAll('.domain-choice').forEach(btn=>{
+    btn.onclick=()=>{
+      const idx=parseInt(btn.dataset.i);
+
+      if(idx===d.correct){
+        btn.classList.add('correct');
+        card.querySelectorAll('.domain-choice').forEach(x=>x.disabled=true);
+        setFeedback('good','✅',d.explanation);
+
+        setTimeout(()=>{
+          domainIndex++;
+          document.getElementById('domainStatus').textContent=
+            `Round completati: ${domainIndex} / ${DOMAIN_CHALLENGES.length}`;
+
+          if(domainIndex<DOMAIN_CHALLENGES.length){
+            renderDomainChallenge();
+          }else{
+            completed[2]=true;
+            document.getElementById('bar').style.width='100%';
+            document.getElementById('scoreText').textContent='Completato';
+            setFeedback('good','🏆','Hai riconosciuto tutti i domini corretti.');
+            document.getElementById('nextBtn').classList.remove('hidden');
+            document.getElementById('nextBtn').style.display='inline-block';
+          }
+        },800);
+
+      }else{
+        btn.classList.add('wrong');
+        setFeedback('bad','⚠️','Questo dominio contiene un elemento ingannevole. Osserva meglio.');
+        setTimeout(()=>btn.classList.remove('wrong'),650);
+      }
+    };
+  });
+}
+
+function showResult(){
+  document.getElementById('gamePage').classList.add('hidden');
+  document.getElementById('resultPage').classList.remove('hidden');
+  document.getElementById('finalScore').textContent=`${completed.filter(Boolean).length}/3`;
+  document.getElementById('b1').textContent=completed[0]?'✅':'❌';
+  document.getElementById('b2').textContent=completed[1]?'✅':'❌';
+  document.getElementById('b3').textContent=completed[2]?'✅':'❌';
+}
+</script>
+</body>
+</html>
+
+<!-- layout hardening -->
+<style>
+#nextBtn{
+  min-width:190px;
+  box-shadow:0 3px 10px rgba(123,63,0,.18);
+}
+#mainArea > .workspace,
+#mainArea > .sequence-game,
+#mainArea > .domain-game{
+  height:100%;
+}
+.sequence-grid{overflow:hidden}
+.day-panel,.mail,.sequence-game,.domain-game{max-height:100%}
+</style>
